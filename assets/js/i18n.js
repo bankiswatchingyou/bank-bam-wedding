@@ -12,6 +12,7 @@ window.I18N = {
     "invite.kicker": "คำเชิญ",
     "invite.lead": "ด้วยความยินดียิ่ง<br>ขอเรียนเชิญร่วมเป็นเกียรติ<br>ในวันแต่งงานของเรา",
     "invite.countdown": "นับถอยหลังสู่วันสำคัญ",
+    "couple.watch": "แท็กเราในวันงานนะ เราเฝ้าดูอยู่",
 
     "cd.days": "วัน",
     "cd.hours": "ชั่วโมง",
@@ -90,6 +91,7 @@ window.I18N = {
     "invite.kicker": "Invitation",
     "invite.lead": "Together with our families,<br>we joyfully invite you<br>to celebrate our wedding",
     "invite.countdown": "Counting down to the day",
+    "couple.watch": "Tag us on the day — we're watching",
 
     "cd.days": "Days",
     "cd.hours": "Hours",
