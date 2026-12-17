@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bank and Bam//Wedding//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:bank-bam-wedding-20271127@bankbam.wedding
+DTSTAMP:20261217T000000Z
+DTSTART:20271126T230000Z
+DTEND:20271127T060000Z
+SUMMARY:Bank & Bam's Wedding
+LOCATION:Sailom Sangdad Homey Studio
+GEO:13.8447731;100.64823
+DESCRIPTION:06:00 – 13:00 (Bangkok time)\nDress code: whatever makes you feel your most confident self.\nMap: https://maps.google.com/?q=13.8447731\,100.64823
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Bank & Bam's Wedding tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

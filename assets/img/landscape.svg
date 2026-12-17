@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FAF1DC"/>
+      <stop offset="0.38" stop-color="#F7E2B4"/>
+      <stop offset="0.6" stop-color="#F3C88E"/>
+      <stop offset="0.78" stop-color="#EDAE74"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EDB16E"/>
+      <stop offset="1" stop-color="#DC8C54"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FCEBB4" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FCEBB4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- sky -->
+  <rect width="1200" height="900" fill="url(#sky)"/>
+
+  <!-- rising sun -->
+  <circle cx="600" cy="540" r="200" fill="url(#glow)"/>
+  <circle cx="600" cy="540" r="78" fill="#FBE5A2"/>
+
+
+  <!-- far mountains (wisteria) -->
+  <path transform="translate(0 70)" d="M0 612 C110 566 196 590 292 528 C372 476 444 506 516 476 C574 452 628 476 700 448 C800 410 892 500 994 522 C1078 540 1142 562 1200 572 V900 H0Z" fill="#DACDDD"/>
+  <!-- near hills (moss) -->
+  <path transform="translate(0 30)" d="M0 668 C140 620 258 648 380 610 C500 572 590 618 704 598 C826 576 904 628 1024 612 C1104 602 1160 614 1200 620 V900 H0Z" fill="#B3B98E"/>
+  <path d="M0 690 C170 662 320 680 470 664 C620 648 760 676 900 664 C1020 654 1120 668 1200 664 V900 H0Z" fill="#9AA577"/>
+
+  <!-- sea -->
+  <rect x="0" y="690" width="1200" height="110" fill="url(#sea)"/>
+  <g stroke="#FFF6E2" stroke-linecap="round" opacity="0.75">
+    <path d="M540 708 H660" stroke-width="3"/>
+    <path d="M500 726 H700" stroke-width="2.4"/>
+    <path d="M556 744 H644" stroke-width="2.4"/>
+    <path d="M470 762 H730" stroke-width="1.8"/>
+    <path d="M530 780 H670" stroke-width="1.6"/>
+    <path d="M180 736 H260 M900 718 H990 M980 770 H1060 M120 778 H170" stroke-width="1.4" opacity="0.6"/>
+  </g>
+
+  <!-- shore -->
+  <path d="M0 796 C200 772 400 792 600 782 C800 772 1000 798 1200 786 V900 H0Z" fill="#EBD2A8"/>
+
+  <!-- grasses -->
+  <g fill="none" stroke="#6F7D52" stroke-width="2.4" stroke-linecap="round">
+    <path d="M300 860 C298 830 290 808 276 790"/>
+    <path d="M306 860 C310 828 318 806 334 792"/>
+    <path d="M312 862 C314 836 312 816 306 798"/>
+    <path d="M296 862 C288 840 276 826 262 818"/>
+    <path d="M880 856 C878 830 872 812 860 798"/>
+    <path d="M886 856 C892 832 902 816 918 806"/>
+    <path d="M892 858 C894 838 892 822 886 808"/>
+  </g>
+</svg>
