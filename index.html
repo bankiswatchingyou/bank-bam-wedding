@@ -189,18 +189,36 @@
 
         <form id="rsvp-form" novalidate>
           <div class="field">
-            <label for="f-name" data-i18n="rsvp.name">ชื่อ-นามสกุล</label>
+            <label for="f-name" data-i18n="rsvp.name">ชื่อ</label>
             <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required
-                   data-i18n-placeholder="rsvp.namePh" placeholder="เช่น สมชาย ใจดี">
+                   data-i18n-placeholder="rsvp.namePh" placeholder="ชื่อเล่นก็ได้ เช่น บอส">
             <p class="field__error" id="err-name" role="alert"></p>
           </div>
 
           <div class="field">
             <label for="f-mobile" data-i18n="rsvp.mobile">เบอร์โทรศัพท์มือถือ</label>
-            <input id="f-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required
-                   data-i18n-placeholder="rsvp.mobilePh" placeholder="08X XXX XXXX" aria-describedby="hint-mobile">
+            <input id="f-mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" required
+                   data-i18n-placeholder="rsvp.mobilePh" placeholder="081-234-5678" aria-describedby="hint-mobile">
             <p class="field__hint" id="hint-mobile" data-i18n="rsvp.mobileHint"></p>
             <p class="field__error" id="err-mobile" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="f-side" data-i18n="rsvp.side">เป็นแขกฝั่งไหน?</label>
+            <select id="f-side" name="side" required>
+              <option value="" data-i18n="rsvp.sidePh">เลือกฝั่ง</option>
+              <option value="groom" data-i18n="rsvp.sideGroom">ฝั่งเจ้าบ่าว (แบงค์)</option>
+              <option value="bride" data-i18n="rsvp.sideBride">ฝั่งเจ้าสาว (แบม)</option>
+            </select>
+            <p class="field__error" id="err-side" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="f-group" data-i18n="rsvp.group">รู้จักกันจากไหน?</label>
+            <select id="f-group" name="group" required disabled>
+              <option value="">เลือกฝั่งก่อน</option>
+            </select>
+            <p class="field__error" id="err-group" role="alert"></p>
           </div>
 
           <fieldset class="field">

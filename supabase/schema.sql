@@ -5,19 +5,30 @@
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- 1. RSVP table — the mobile number is the unique id
+-- 1. RSVP table — the mobile number (Thai mobile, 0XXXXXXXXX) is the unique id
+--    side:        'groom' (Bank's side) or 'bride' (Bam's side)
+--    guest_group: which group they belong to. The keys must match
+--                 guestGroups in assets/js/config.js:
+--                 groom → rj, swu, work, family, other
+--                 bride → act, tu, family, other
 -- ---------------------------------------------------------------------
 create table if not exists public.rsvps (
   mobile       text primary key
-               check (mobile ~ '^(0[689][0-9]{8}|\+[1-9][0-9]{7,14})$'),
+               check (mobile ~ '^0[689][0-9]{8}$'),
   name         text not null
                check (char_length(name) between 1 and 100),
+  side         text not null check (side in ('groom', 'bride')),
+  guest_group  text not null,
   attending    boolean not null,
   guest_count  smallint not null check (guest_count between 0 and 2),
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now(),
   constraint guest_count_matches_attending check (
     (attending and guest_count in (1, 2)) or (not attending and guest_count = 0)
+  ),
+  constraint guest_group_matches_side check (
+    (side = 'groom' and guest_group in ('rj', 'swu', 'work', 'family', 'other')) or
+    (side = 'bride' and guest_group in ('act', 'tu', 'family', 'other'))
   )
 );
 
@@ -59,12 +70,18 @@ create policy "Admins can read RSVPs"
 
 -- ---------------------------------------------------------------------
 -- 3. The one function guests can call.
+--    (The drop removes the older 4-argument version if you ran an earlier
+--    copy of this file.)
 --    Creates the RSVP, or updates it if the mobile number already exists.
 --    Returns 'created' or 'updated'.
 -- ---------------------------------------------------------------------
+drop function if exists public.submit_rsvp(text, text, boolean, int);
+
 create or replace function public.submit_rsvp(
   p_name        text,
   p_mobile      text,
+  p_side        text,
+  p_group       text,
   p_attending   boolean,
   p_guest_count int
 )
@@ -85,21 +102,24 @@ begin
     raise exception 'RSVP_CLOSED';
   end if;
 
-  -- Normalise: 00xx → +xx, +66 / 66 → 0 (Thai local format)
-  if v_mobile like '00%' then
-    v_mobile := '+' || substr(v_mobile, 3);
-  end if;
+  -- Normalise +66 / 0066 / 66 → 0 (Thai local format)
   if v_mobile like '+66%' then
     v_mobile := '0' || substr(v_mobile, 4);
+  elsif v_mobile like '0066%' then
+    v_mobile := '0' || substr(v_mobile, 5);
   elsif v_mobile ~ '^66[0-9]{9}$' then
     v_mobile := '0' || substr(v_mobile, 3);
   end if;
 
-  if v_mobile !~ '^(0[689][0-9]{8}|\+[1-9][0-9]{7,14})$' then
+  if v_mobile !~ '^0[689][0-9]{8}$' then
     raise exception 'INVALID_MOBILE';
   end if;
   if char_length(v_name) not between 1 and 100 then
     raise exception 'INVALID_NAME';
+  end if;
+  if not ((p_side = 'groom' and p_group in ('rj', 'swu', 'work', 'family', 'other')) or
+          (p_side = 'bride' and p_group in ('act', 'tu', 'family', 'other'))) then
+    raise exception 'INVALID_GROUP';
   end if;
   if p_attending is null then
     raise exception 'INVALID_ATTENDING';
@@ -110,10 +130,12 @@ begin
 
   v_count := case when p_attending then p_guest_count else 0 end;
 
-  insert into public.rsvps as r (mobile, name, attending, guest_count)
-  values (v_mobile, v_name, p_attending, v_count)
+  insert into public.rsvps as r (mobile, name, side, guest_group, attending, guest_count)
+  values (v_mobile, v_name, p_side, p_group, p_attending, v_count)
   on conflict (mobile) do update
     set name        = excluded.name,
+        side        = excluded.side,
+        guest_group = excluded.guest_group,
         attending   = excluded.attending,
         guest_count = excluded.guest_count,
         updated_at  = now()
@@ -123,11 +145,11 @@ begin
 end;
 $$;
 
-revoke all on function public.submit_rsvp(text, text, boolean, int) from public;
-grant execute on function public.submit_rsvp(text, text, boolean, int) to anon, authenticated;
+revoke all on function public.submit_rsvp(text, text, text, text, boolean, int) from public;
+grant execute on function public.submit_rsvp(text, text, text, text, boolean, int) to anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- 4. Handy query for the SQL editor: total guests
+-- 4. Handy queries for the SQL editor
 -- ---------------------------------------------------------------------
 -- select
 --   sum(guest_count)                       as total_guests,
@@ -135,6 +157,12 @@ grant execute on function public.submit_rsvp(text, text, boolean, int) to anon, 
 --   count(*) filter (where not attending)  as declined_replies,
 --   count(*)                               as total_replies
 -- from public.rsvps;
+--
+-- Guests coming per side and group:
+-- select side, guest_group, sum(guest_count) as guests_coming, count(*) as replies
+-- from public.rsvps
+-- group by side, guest_group
+-- order by side, guest_group;
 
 -- ---------------------------------------------------------------------
 -- 5. Give yourselves admin access (edit the emails, then run these lines).

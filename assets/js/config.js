@@ -18,6 +18,26 @@ window.WEDDING_CONFIG = {
   heroImage: "",
   heroPosition: "center",
 
+  // Guest groups for the "How do you know us?" dropdown, per side.
+  // The keys (rj, swu, …) are what gets saved. If you add, remove or rename a
+  // key, change the guest_group_matches_side check and submit_rsvp() in
+  // supabase/schema.sql to match. Labels can be changed freely.
+  guestGroups: {
+    groom: [
+      { key: "rj", th: "เพื่อนมัธยม (RJ)", en: "High school friends (RJ)" },
+      { key: "swu", th: "เพื่อนมหาลัย (SWU)", en: "University friends (SWU)" },
+      { key: "work", th: "เพื่อนที่ทำงาน (TTB, SCB, SCBX)", en: "Work friends (TTB, SCB, SCBX)" },
+      { key: "family", th: "ญาติ", en: "Family" },
+      { key: "other", th: "อื่นๆ", en: "Other" },
+    ],
+    bride: [
+      { key: "act", th: "เพื่อนมัธยม (ACT)", en: "High school friends (ACT)" },
+      { key: "tu", th: "เพื่อนมหาลัย (TU)", en: "University friends (TU)" },
+      { key: "family", th: "ญาติ", en: "Family" },
+      { key: "other", th: "อื่นๆ", en: "Other" },
+    ],
+  },
+
   // Keep rsvpDeadline in sync with v_deadline in supabase/schema.sql
   rsvpDeadline: "2027-10-31T23:59:59+07:00",
 

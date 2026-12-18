@@ -10,15 +10,20 @@ window.Api = (function () {
   const demo = !base || !key;
   const DEMO_KEY = "bankbam_demo_rsvps";
 
-  /** Thai mobiles → 0XXXXXXXXX, foreign → +XXXXXXXX. Returns null if invalid. */
+  /** Thai mobile → 0XXXXXXXXX (accepts +66 / 66 / dashes / spaces). Null if invalid. */
   function normalizeMobile(raw) {
     let s = String(raw || "").trim().replace(/[^\d+]/g, "");
-    if (s.startsWith("00")) s = "+" + s.slice(2);
     if (s.startsWith("+66")) s = "0" + s.slice(3);
+    else if (s.startsWith("0066")) s = "0" + s.slice(4);
     else if (/^66\d{9}$/.test(s)) s = "0" + s.slice(2);
-    if (/^0[689]\d{8}$/.test(s)) return s;
-    if (/^\+[1-9]\d{7,14}$/.test(s)) return s;
-    return null;
+    return /^0[689]\d{8}$/.test(s) ? s : null;
+  }
+
+  /** Label for a side/group key in the given language ("th" or "en"). */
+  function groupLabel(side, key, lang) {
+    const list = ((cfg.guestGroups || {})[side]) || [];
+    const g = list.find((x) => x.key === key);
+    return g ? g[lang] || g.en : key || "";
   }
 
   function formatMobile(m) {
@@ -59,7 +64,7 @@ window.Api = (function () {
   function demoSave(all) { localStorage.setItem(DEMO_KEY, JSON.stringify(all)); }
 
   // ---------- Public API ----------
-  async function submitRsvp({ name, mobile, attending, guestCount }) {
+  async function submitRsvp({ name, mobile, side, group, attending, guestCount }) {
     if (demo) {
       await new Promise((r) => setTimeout(r, 500));
       const all = demoLoad();
@@ -68,6 +73,8 @@ window.Api = (function () {
       all[mobile] = {
         mobile,
         name,
+        side,
+        guest_group: group,
         attending,
         guest_count: attending ? guestCount : 0,
         created_at: existed ? all[mobile].created_at : now,
@@ -78,7 +85,7 @@ window.Api = (function () {
     }
     return request("/rest/v1/rpc/submit_rsvp", {
       method: "POST",
-      body: { p_name: name, p_mobile: mobile, p_attending: attending, p_guest_count: guestCount },
+      body: { p_name: name, p_mobile: mobile, p_side: side, p_group: group, p_attending: attending, p_guest_count: guestCount },
     });
   }
 
@@ -101,5 +108,5 @@ window.Api = (function () {
     return request("/rest/v1/rsvps?select=*&order=updated_at.desc", { token });
   }
 
-  return { demo, normalizeMobile, formatMobile, submitRsvp, signIn, signOut, listRsvps, ApiError };
+  return { demo, normalizeMobile, formatMobile, groupLabel, submitRsvp, signIn, signOut, listRsvps, ApiError };
 })();

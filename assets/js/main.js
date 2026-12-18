@@ -49,6 +49,7 @@
       "https://maps.google.com/maps?q=" + cfg.venueLat + "," + cfg.venueLng + "&z=16&hl=" + lang + "&output=embed";
 
     // Re-render visible dynamic text
+    fillGroups(sideSelect.value, groupSelect.value);
     if (!$("#rsvp-done").hidden) renderDone(loadMine());
     tick();
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
@@ -113,6 +114,8 @@
   const form = $("#rsvp-form");
   const nameInput = $("#f-name");
   const mobileInput = $("#f-mobile");
+  const sideSelect = $("#f-side");
+  const groupSelect = $("#f-group");
   const countField = $("#count-field");
   const submitBtn = $("#submit-btn");
 
@@ -121,6 +124,36 @@
   }
   function saveMine(r) {
     try { localStorage.setItem(MINE_KEY, JSON.stringify(r)); } catch (e) { /* ignore */ }
+  }
+
+  /** Fill the group dropdown for the chosen side; keep `selected` if still valid. */
+  function fillGroups(side, selected) {
+    const list = (cfg.guestGroups && cfg.guestGroups[side]) || [];
+    groupSelect.innerHTML = "";
+    const ph = document.createElement("option");
+    ph.value = "";
+    ph.textContent = t(side ? "rsvp.groupPh" : "rsvp.groupPhSide");
+    groupSelect.appendChild(ph);
+    list.forEach((g) => {
+      const o = document.createElement("option");
+      o.value = g.key;
+      o.textContent = g[lang] || g.en;
+      groupSelect.appendChild(o);
+    });
+    groupSelect.disabled = !side;
+    groupSelect.value = list.some((g) => g.key === selected) ? selected : "";
+  }
+
+  /** 0812345678 → 081-234-5678 while typing (only when the cursor is at the end). */
+  function formatMobileInput() {
+    const el = mobileInput;
+    if (el.selectionStart !== el.value.length) return;
+    let d = el.value.replace(/\D/g, "");
+    if (d.startsWith("66") && d.length > 10) d = "0" + d.slice(2);
+    d = d.slice(0, 10);
+    el.value = d.length > 6 ? d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6)
+             : d.length > 3 ? d.slice(0, 3) + "-" + d.slice(3)
+             : d;
   }
 
   function attendingValue() {
@@ -140,6 +173,8 @@
   function clearErrors() {
     setError("err-name", "", nameInput);
     setError("err-mobile", "", mobileInput);
+    setError("err-side", "", sideSelect);
+    setError("err-group", "", groupSelect);
     setError("err-attending", "");
     setError("err-form", "");
   }
@@ -166,7 +201,9 @@
   function prefill(r) {
     if (!r) return;
     nameInput.value = r.name;
-    mobileInput.value = r.mobile;
+    mobileInput.value = Api.formatMobile(r.mobile);
+    sideSelect.value = r.side || "";
+    fillGroups(sideSelect.value, r.group);
     const a = $('input[name="attending"][value="' + (r.attending ? "yes" : "no") + '"]', form);
     if (a) a.checked = true;
     const g = $('input[name="guests"][value="' + (r.guestCount === 2 ? 2 : 1) + '"]', form);
@@ -176,7 +213,7 @@
 
   function setSending(on) {
     submitBtn.disabled = on;
-    submitBtn.textContent = t(on ? "rsvp.sending" : "rsvp.submit");
+    submitBtn.textContent = t(on ? "rsvp.sending" : submitBtn.dataset.i18n || "rsvp.submit");
   }
 
   async function onSubmit(e) {
@@ -185,16 +222,20 @@
 
     const name = nameInput.value.trim().replace(/\s+/g, " ");
     const mobile = Api.normalizeMobile(mobileInput.value);
+    const side = sideSelect.value;
+    const group = groupSelect.value;
     const attending = attendingValue();
     const guestCount = attending ? Number(($('input[name="guests"]:checked', form) || {}).value || 1) : 0;
 
     let firstBad = null;
     if (!name) { setError("err-name", t("rsvp.err.name"), nameInput); firstBad = firstBad || nameInput; }
     if (!mobile) { setError("err-mobile", t("rsvp.err.mobile"), mobileInput); firstBad = firstBad || mobileInput; }
+    if (!side) { setError("err-side", t("rsvp.err.side"), sideSelect); firstBad = firstBad || sideSelect; }
+    else if (!group) { setError("err-group", t("rsvp.err.group"), groupSelect); firstBad = firstBad || groupSelect; }
     if (attending === null) { setError("err-attending", t("rsvp.err.attending")); firstBad = firstBad || $('input[name="attending"]', form); }
     if (firstBad) { firstBad.focus(); return; }
 
-    const record = { name, mobile, attending, guestCount };
+    const record = { name, mobile, side, group, attending, guestCount };
 
     // Bots fill hidden fields; pretend it worked.
     if ($("#f-website").value) { lastStatus = "created"; renderDone(record); showPanel("done"); return; }
@@ -213,6 +254,7 @@
       if (code.includes("RSVP_CLOSED")) showPanel("closed");
       else if (code.includes("INVALID_MOBILE")) setError("err-mobile", t("rsvp.err.mobile"), mobileInput);
       else if (code.includes("INVALID_NAME")) setError("err-name", t("rsvp.err.name"), nameInput);
+      else if (code.includes("INVALID_GROUP")) setError("err-group", t("rsvp.err.group"), groupSelect);
       else setError("err-form", t("rsvp.err.network"));
       console.error("RSVP failed:", err);
     } finally {
@@ -228,7 +270,13 @@
       setError("err-attending", "");
     }));
     nameInput.addEventListener("input", () => setError("err-name", "", nameInput));
-    mobileInput.addEventListener("input", () => setError("err-mobile", "", mobileInput));
+    mobileInput.addEventListener("input", () => { formatMobileInput(); setError("err-mobile", "", mobileInput); });
+    sideSelect.addEventListener("change", () => {
+      fillGroups(sideSelect.value, "");
+      setError("err-side", "", sideSelect);
+      setError("err-group", "", groupSelect);
+    });
+    groupSelect.addEventListener("change", () => setError("err-group", "", groupSelect));
     $("#change-btn").addEventListener("click", () => {
       lastStatus = null;
       prefill(loadMine());

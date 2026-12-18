@@ -18,7 +18,8 @@ supabase/schema.sql     Database: table, security rules, submit_rsvp() function
 ## How it works
 
 - Guests enter **name**, **mobile number**, **attending or not**, and **1 or 2 guests** (alone / with partner).
-- The mobile number is the unique id. `+66 81 234 5678`, `081-234-5678` and `0812345678` are all saved as `0812345678`. Foreign numbers are kept as `+44…`.
+- The mobile number is the unique id. `+66 81 234 5678`, `081-234-5678` and `0812345678` are all saved as `0812345678`. Only Thai mobile numbers are accepted.
+- Each guest also picks a side (Bank's or Bam's) and a group (e.g. high school friends). The guest list page shows how many guests are coming from each group.
 - Sending again with the same number **updates** the guest's reply instead of adding a new one.
 - "Can't make it" replies are saved with 0 guests, so you know who answered no.
 - The form closes after the RSVP deadline (31 Oct 2027 by default). The database enforces the deadline as well.
@@ -87,6 +88,7 @@ select sum(guest_count) as total_guests from public.rsvps;
 |---|---|
 | RSVP deadline | `rsvpDeadline` in `assets/js/config.js` **and** `v_deadline` in `supabase/schema.sql`. Re-run the `create or replace function public.submit_rsvp…` block after changing it. |
 | Any wording (Thai/English) | `assets/js/i18n.js` |
+| Guest groups (dropdown) | `guestGroups` in `assets/js/config.js`. Labels can be changed freely. If you add, remove or rename a `key`, also update the `guest_group_matches_side` check and the matching line in `submit_rsvp()` in `supabase/schema.sql`. |
 | Pre-wedding photo on the first screen | Put the photo in `assets/img/` (a JPG around 2000px wide, under ~500 KB, loads fast on phones), then set `heroImage: "assets/img/your-photo.jpg"` in `assets/js/config.js`. The text turns white over a soft dark shade automatically. If faces get cut off on phones, change `heroPosition` (e.g. `"center top"` or `"30% center"`). Leave `heroImage` empty to show the sunrise drawing. |
 | Colours / fonts | Variables at the top of `assets/css/style.css`: yellow and orange lead, with wisteria violet, brown, moss green and white. Headings use Cormorant Garamond, body text uses Jost, and Thai uses Noto Serif Thai / Noto Sans Thai. |
 | Line drawings | The leaf sprig, ginkgo leaf, hills and wave are small `<symbol>` drawings at the top of `index.html`. |

@@ -8,6 +8,53 @@
   let session = null;
   let rows = [];
   let filter = "all";
+  let groupFilter = "";
+
+  const cfg = window.WEDDING_CONFIG || {};
+  const SIDES = [
+    { key: "groom", label: "Bank's side" },
+    { key: "bride", label: "Bam's side" },
+  ];
+  const sideLabel = (k) => (SIDES.find((x) => x.key === k) || {}).label || "Not set";
+  const groupText = (r) => (r.side ? Api.groupLabel(r.side, r.guest_group, "en") : "");
+
+  function buildGroupFilter() {
+    const sel = $("#group-filter");
+    let html = '<option value="">All groups</option>';
+    SIDES.forEach((sd) => {
+      html += `<optgroup label="${esc(sd.label)}"><option value="side:${sd.key}">All of ${esc(sd.label)}</option>`;
+      ((cfg.guestGroups || {})[sd.key] || []).forEach((g) => {
+        html += `<option value="group:${sd.key}:${esc(g.key)}">${esc(g.en)}</option>`;
+      });
+      html += "</optgroup>";
+    });
+    sel.innerHTML = html;
+  }
+
+  function matchesGroup(r) {
+    if (!groupFilter) return true;
+    const [kind, side, key] = groupFilter.split(":");
+    if (kind === "side") return r.side === side;
+    return r.side === side && r.guest_group === key;
+  }
+
+  function renderGroups() {
+    const coming = rows.filter((r) => r.attending);
+    $("#groups").innerHTML = SIDES.map((sd) => {
+      const mine = coming.filter((r) => r.side === sd.key);
+      const total = mine.reduce((n, r) => n + Number(r.guest_count || 0), 0);
+      const items = ((cfg.guestGroups || {})[sd.key] || []).map((g) => {
+        const inGroup = mine.filter((r) => r.guest_group === g.key);
+        const guests = inGroup.reduce((n, r) => n + Number(r.guest_count || 0), 0);
+        return `<li><span>${esc(g.en)}</span><span class="num">${guests}</span></li>`;
+      }).join("");
+      return `<section class="group-card">
+        <h2 class="group-card__title">${esc(sd.label)}</h2>
+        <p class="group-card__total"><b>${total}</b> ${total === 1 ? "guest" : "guests"} coming</p>
+        <ul class="group-card__list">${items}</ul>
+      </section>`;
+    }).join("");
+  }
 
   const esc = (s) =>
     String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -59,13 +106,20 @@
     $("#s-plus").textContent = yes.filter((r) => Number(r.guest_count) === 2).length;
     $("#s-no").textContent = rows.length - yes.length;
 
+    renderGroups();
+
     const q = $("#search").value.trim().toLowerCase();
     const qDigits = q.replace(/\D/g, "");
     const visible = rows.filter((r) => {
       if (filter === "yes" && !r.attending) return false;
       if (filter === "no" && r.attending) return false;
+      if (!matchesGroup(r)) return false;
       if (!q) return true;
-      return r.name.toLowerCase().includes(q) || (qDigits && r.mobile.replace(/\D/g, "").includes(qDigits));
+      return (
+        r.name.toLowerCase().includes(q) ||
+        groupText(r).toLowerCase().includes(q) ||
+        (qDigits && r.mobile.replace(/\D/g, "").includes(qDigits))
+      );
     });
 
     $("#rows").innerHTML = visible
@@ -73,6 +127,7 @@
         (r) => `<tr>
           <td class="c-name">${esc(r.name)}</td>
           <td class="c-mobile"><a href="tel:${esc(r.mobile)}">${esc(Api.formatMobile(r.mobile))}</a></td>
+          <td class="c-group"><span class="side side--${esc(r.side || "none")}">${esc(sideLabel(r.side).replace("'s side", ""))}</span> ${esc(groupText(r))}</td>
           <td class="c-reply"><span class="pill ${r.attending ? "pill--yes" : "pill--no"}">${r.attending ? "Coming" : "Not coming"}</span></td>
           <td class="c-guests num">${Number(r.guest_count)}</td>
           <td class="c-updated muted">${esc(fmtTime(r.updated_at))}</td>
@@ -94,7 +149,7 @@
   }
 
   function exportCsv() {
-    const header = ["Name", "Mobile", "Attending", "Guests", "First replied", "Last updated"];
+    const header = ["Name", "Mobile", "Side", "Group", "Attending", "Guests", "First replied", "Last updated"];
     const cell = (v) => {
       const s = String(v == null ? "" : v);
       return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -102,7 +157,7 @@
     const lines = [header.join(",")].concat(
       rows.map((r) =>
         // ="0812…" keeps the leading zero when opened in Excel / Google Sheets
-        [r.name, '="' + r.mobile + '"', r.attending ? "Yes" : "No", r.guest_count, fmtTime(r.created_at), fmtTime(r.updated_at)]
+        [r.name, '="' + r.mobile + '"', r.side ? sideLabel(r.side) : "", groupText(r), r.attending ? "Yes" : "No", r.guest_count, fmtTime(r.created_at), fmtTime(r.updated_at)]
           .map(cell)
           .join(",")
       )
@@ -151,6 +206,8 @@
   $("#refresh-btn").addEventListener("click", load);
   $("#csv-btn").addEventListener("click", exportCsv);
   $("#search").addEventListener("input", render);
+  $("#group-filter").addEventListener("change", (e) => { groupFilter = e.target.value; render(); });
+  buildGroupFilter();
   $$(".toolbar__filters button").forEach((b) =>
     b.addEventListener("click", () => {
       filter = b.dataset.filter;

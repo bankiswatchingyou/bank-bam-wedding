@@ -54,13 +54,16 @@
         <div class="stat"><span class="stat__num" id="s-no">0</span><span class="stat__label">Replies: can't come</span></div>
       </div>
 
+      <div class="groups" id="groups"></div>
+
       <div class="toolbar">
-        <input class="toolbar__search" id="search" type="search" placeholder="Search name or mobile" aria-label="Search name or mobile">
+        <input class="toolbar__search" id="search" type="search" placeholder="Search name, mobile or group" aria-label="Search name, mobile or group">
         <div class="toolbar__filters" role="group" aria-label="Filter">
           <button type="button" data-filter="all" aria-pressed="true">All</button>
           <button type="button" data-filter="yes" aria-pressed="false">Coming</button>
           <button type="button" data-filter="no" aria-pressed="false">Not coming</button>
         </div>
+        <select class="toolbar__group" id="group-filter" aria-label="Filter by group"></select>
         <div class="toolbar__actions">
           <button class="btn btn--ghost btn--sm" id="refresh-btn" type="button">Refresh</button>
           <button class="btn btn--primary btn--sm" id="csv-btn" type="button">Export CSV</button>
@@ -72,7 +75,7 @@
       <div class="table-wrap">
         <table class="guests">
           <thead>
-            <tr><th>Name</th><th>Mobile</th><th>Reply</th><th class="num">Guests</th><th>Updated</th></tr>
+            <tr><th>Name</th><th>Mobile</th><th>Group</th><th>Reply</th><th class="num">Guests</th><th>Updated</th></tr>
           </thead>
           <tbody id="rows"></tbody>
         </table>
