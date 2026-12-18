@@ -9,8 +9,8 @@
 --    side:        'groom' (Bank's side) or 'bride' (Bam's side)
 --    guest_group: which group they belong to. The keys must match
 --                 guestGroups in assets/js/config.js:
---                 groom → rj, swu, work, family, other
---                 bride → act, tu, family, other
+--                 groom → rj, swu, work, wat, family, other
+--                 bride → act, tu, wat, family, other
 -- ---------------------------------------------------------------------
 create table if not exists public.rsvps (
   mobile       text primary key
@@ -27,8 +27,8 @@ create table if not exists public.rsvps (
     (attending and guest_count in (1, 2)) or (not attending and guest_count = 0)
   ),
   constraint guest_group_matches_side check (
-    (side = 'groom' and guest_group in ('rj', 'swu', 'work', 'family', 'other')) or
-    (side = 'bride' and guest_group in ('act', 'tu', 'family', 'other'))
+    (side = 'groom' and guest_group in ('rj', 'swu', 'work', 'wat', 'family', 'other')) or
+    (side = 'bride' and guest_group in ('act', 'tu', 'wat', 'family', 'other'))
   )
 );
 
@@ -117,8 +117,8 @@ begin
   if char_length(v_name) not between 1 and 100 then
     raise exception 'INVALID_NAME';
   end if;
-  if not ((p_side = 'groom' and p_group in ('rj', 'swu', 'work', 'family', 'other')) or
-          (p_side = 'bride' and p_group in ('act', 'tu', 'family', 'other'))) then
+  if not ((p_side = 'groom' and p_group in ('rj', 'swu', 'work', 'wat', 'family', 'other')) or
+          (p_side = 'bride' and p_group in ('act', 'tu', 'wat', 'family', 'other'))) then
     raise exception 'INVALID_GROUP';
   end if;
   if p_attending is null then

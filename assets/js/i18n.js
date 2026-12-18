@@ -1,7 +1,7 @@
 /* Thai / English copy. Keys are used by data-i18n attributes and by main.js. */
 window.I18N = {
   th: {
-    "meta.title": "แบงค์ & แบม · 27.11.2027",
+    "meta.title": "แบงก์ & แบม · 27.11.2027",
     "nav.rsvp": "ตอบรับ",
 
     "hero.kicker": "เรากำลังจะแต่งงานกัน",
@@ -47,7 +47,7 @@ window.I18N = {
     "rsvp.mobilePh": "081-234-5678",
     "rsvp.side": "เป็นแขกฝั่งไหน?",
     "rsvp.sidePh": "เลือกฝั่ง",
-    "rsvp.sideGroom": "ฝั่งเจ้าบ่าว (แบงค์)",
+    "rsvp.sideGroom": "ฝั่งเจ้าบ่าว (แบงก์)",
     "rsvp.sideBride": "ฝั่งเจ้าสาว (แบม)",
     "rsvp.group": "รู้จักกันจากไหน?",
     "rsvp.groupPh": "เลือกกลุ่ม",
@@ -83,7 +83,7 @@ window.I18N = {
     "done.change": "แก้ไขคำตอบ",
 
     "closed.title": "ปิดรับการตอบรับแล้ว",
-    "closed.body": "หากต้องการแจ้งข้อมูลเพิ่มเติม กรุณาติดต่อแบงค์หรือแบมโดยตรง",
+    "closed.body": "หากต้องการแจ้งข้อมูลเพิ่มเติม กรุณาติดต่อแบงก์หรือแบมโดยตรง",
 
     "footer.love": "ด้วยรัก",
 
@@ -96,7 +96,7 @@ window.I18N = {
     "v2.dressTitle": "แต่งตัวยังไงดี",
     "v2.rsvpTitle": "มาร่วมงานได้ไหม?",
     "v2.submit": "ส่งคำตอบ",
-    "v2.signoff": "ด้วยรัก แบงค์และแบม",
+    "v2.signoff": "ด้วยรัก แบงก์และแบม",
   },
 
   en: {
