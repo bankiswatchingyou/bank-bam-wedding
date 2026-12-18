@@ -15,7 +15,8 @@
   // i18n
   // ---------------------------------------------------------------------------
   function t(key, vars) {
-    let s = (dict[lang] && dict[lang][key]) || dict.en[key] || key;
+    const own = dict[lang] && dict[lang][key];
+    let s = own !== undefined ? own : dict.en[key] !== undefined ? dict.en[key] : key;
     if (vars) for (const k in vars) s = s.split("{" + k + "}").join(vars[k]);
     return s;
   }

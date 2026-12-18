@@ -77,6 +77,17 @@ window.I18N = {
     "closed.body": "หากต้องการแจ้งข้อมูลเพิ่มเติม กรุณาติดต่อแบงค์หรือแบมโดยตรง",
 
     "footer.love": "ด้วยรัก",
+
+    "v2.married": "กำลังจะแต่งงานกัน",
+    "v2.when": "6 โมงเช้า ถึงบ่ายโมง",
+    "v2.cta": "ตอบรับคำเชิญ",
+    "v2.cdBefore": "อีก",
+    "v2.cdAfter": "",
+    "v2.dayTitle": "วันงาน",
+    "v2.dressTitle": "แต่งตัวยังไงดี",
+    "v2.rsvpTitle": "มาร่วมงานได้ไหม?",
+    "v2.submit": "ส่งคำตอบ",
+    "v2.signoff": "ด้วยรัก แบงค์และแบม",
   },
 
   en: {
@@ -156,5 +167,16 @@ window.I18N = {
     "closed.body": "If you need to reach us, please contact Bank or Bam directly.",
 
     "footer.love": "With love",
+
+    "v2.married": "are getting married",
+    "v2.when": "6 in the morning to 1 in the afternoon",
+    "v2.cta": "Reply to the invitation",
+    "v2.cdBefore": "",
+    "v2.cdAfter": "to go",
+    "v2.dayTitle": "The day",
+    "v2.dressTitle": "What to wear",
+    "v2.rsvpTitle": "Can you make it?",
+    "v2.submit": "Send my reply",
+    "v2.signoff": "With love, Bank and Bam",
   },
 };
