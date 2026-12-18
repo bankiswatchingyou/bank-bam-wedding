@@ -8,7 +8,7 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  let lang = "th";
+  let lang = "en";
   let lastStatus = null; // "created" | "updated" | null — for the thank-you badge
 
   // ---------------------------------------------------------------------------
@@ -32,7 +32,7 @@
       const saved = localStorage.getItem(LANG_KEY);
       if (saved === "th" || saved === "en") return saved;
     } catch (e) { /* private mode */ }
-    return "th";
+    return "en";
   }
 
   function applyLang(next) {

@@ -66,7 +66,7 @@ Vercel (`npx vercel` in the folder), Cloudflare Pages and GitHub Pages also work
 
 After it's online:
 - In `index.html`, change `<meta property="og:image" content="assets/img/og-image.png">` to the full URL, e.g. `https://bank-bam.netlify.app/assets/img/og-image.png`. This makes the link preview show the image in LINE, Messenger and WhatsApp.
-- To open the invitation in English for foreign guests, send them `https://…/?lang=en`. The default is Thai, and guests can switch with the TH/EN button.
+- The invitation opens in English. To open it in Thai, send `https://…/?lang=th`. Guests can switch with the TH/EN button, and the site remembers their choice.
 
 ## 4. The guest list
 
